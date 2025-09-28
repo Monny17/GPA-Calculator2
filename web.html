@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPA by mamypoco</title>
+<style>
+  body {
+    font-family: 'Tahoma', sans-serif;
+    background: linear-gradient(135deg, #cce7ff, #99ccff);
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    background: #007acc;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  header h1 { margin: 0; font-size: 36px; text-shadow: 1px 1px 3px rgba(0,0,0,0.3);}
+  header p { margin-top: 10px; font-size: 18px; }
+
+  .container {
+    max-width: 750px;
+    margin: 30px auto;
+    background: #e6f2ff;
+    padding: 25px 35px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+  input, select, button {
+    padding: 12px;
+    margin: 5px 5px 15px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+  }
+
+  button {
+    background: #0099ff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background: #007acc;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+  table, th, td {
+    border: 1px solid #ddd;
+  }
+  th, td {
+    padding: 12px;
+    text-align: center;
+  }
+  th {
+    background: #007acc;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  }
+
+  #result {
+    margin-top: 25px;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    color: #005fa3;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  }
+
+  .delete-btn {
+    background: #ff4d4d;
+    transition: all 0.3s ease;
+  }
+  .delete-btn:hover {
+    background: #cc0000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>GPA</h1>
+  <p>คำนวณเกรดเฉลี่ย</p>
+</header>
+
+<div class="container">
+  <input type="text" id="subject" placeholder="ชื่อวิชา">
+  <input type="number" id="credit" placeholder="หน่วยกิต" min="1">
+  <select id="grade">
+    <option value="4">4</option>
+    <option value="3.5">3.5</option>
+    <option value="3">3</option>
+    <option value="2.5">2.5</option>
+    <option value="2">2</option>
+    <option value="1.5">1.5</option>
+    <option value="1">1</option>
+    <option value="0">0</option>
+  </select>
+  <button onclick="addSubject()">เพิ่มวิชา</button>
+
+  <table id="subjectTable">
+    <thead>
+      <tr>
+        <th>ลำดับ</th>
+        <th>ชื่อวิชา</th>
+        <th>หน่วยกิต</th>
+        <th>เกรด</th>
+        <th>ลบ</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="result">GPA: -</div>
+</div>
+
+<script>
+let subjects = [];
+
+function addSubject() {
+  let subject = document.getElementById("subject").value;
+  let credit = parseFloat(document.getElementById("credit").value);
+  let grade = parseFloat(document.getElementById("grade").value);
+
+  if (!subject || isNaN(credit)) {
+    alert("กรุณากรอกชื่อวิชาและหน่วยกิตให้ครบ");
+    return;
+  }
+
+  subjects.push({subject, credit, grade});
+  document.getElementById("subject").value = "";
+  document.getElementById("credit").value = "";
+  displaySubjects();
+  calculateGPA();
+}
+
+function displaySubjects() {
+  let tbody = document.querySelector("#subjectTable tbody");
+  tbody.innerHTML = "";
+  subjects.forEach((s, i) => {
+    let row = tbody.insertRow();
+    row.insertCell(0).textContent = i + 1;
+    row.insertCell(1).textContent = s.subject;
+    row.insertCell(2).textContent = s.credit;
+    row.insertCell(3).textContent = s.grade;
+    let delCell = row.insertCell(4);
+    let btn = document.createElement("button");
+    btn.textContent = "ลบ";
+    btn.className = "delete-btn";
+    btn.onclick = () => { subjects.splice(i, 1); displaySubjects(); calculateGPA(); };
+    delCell.appendChild(btn);
+  });
+}
+
+function calculateGPA() {
+  let totalCredit = 0, totalPoint = 0;
+  subjects.forEach(s => {
+    totalCredit += s.credit;
+    totalPoint += s.credit * s.grade;
+  });
+  let gpa = totalCredit === 0 ? 0 : (totalPoint / totalCredit).toFixed(2);
+  document.getElementById("result").textContent = "GPA: " + gpa;
+}
+</script>
+
+</body>
+</html>
